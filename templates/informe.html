@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Asesoramiento Energético - {{ data.nombre }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/informe.css') }}">
+</head>
+<body>
+    <!-- Logo y Encabezado -->
+    <div class="report-header">
+        <div class="logo-section">
+            <h1>⚡ Asesor Energético</h1>
+            <p class="subtitle">Asesor Energético Inteligente</p>
+        </div>
+        <div class="date-section">
+            <p class="date-label">Fecha de Informe</p>
+            <p class="date-value">{{ data.fecha_actualizacion }}</p>
+        </div>
+    </div>
+
+    <!-- Información del Cliente -->
+    <div class="section customer-info">
+        <h2>Datos del Cliente</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Nombre:</span>
+                <span class="info-value">{{ data.nombre }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Número de Factura:</span>
+                <span class="info-value">{{ data.factura }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Dirección:</span>
+                <span class="info-value">{{ data.direccion }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Tipo de Vivienda:</span>
+                <span class="info-value">{{ data.tipo_vivienda }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Superficie:</span>
+                <span class="info-value">{{ data.metros_cuadrados }} m²</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Habitantes:</span>
+                <span class="info-value">{{ data.habitantes }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen Ejecutivo -->
+    <div class="section executive-summary">
+        <h2>📊 Resumen Ejecutivo</h2>
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="card-icon">⚡</div>
+                <div class="card-content">
+                    <div class="card-label">Consumo Actual</div>
+                    <div class="card-value">{{ data.consumo_actual.promedio_mensual_kwh }} kWh/mes</div>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon">💰</div>
+                <div class="card-content">
+                    <div class="card-label">Gasto Mensual</div>
+                    <div class="card-value">€{{ "%.2f"|format(data.consumo_actual.promedio_mensual_euros) }}</div>
+                </div>
+            </div>
+            <div class="summary-card highlight">
+                <div class="card-icon">💸</div>
+                <div class="card-content">
+                    <div class="card-label">Ahorro Potencial Anual</div>
+                    <div class="card-value">€{{ "{:,}".format(data.proyeccion.ahorro_potencial_anual) }}</div>
+                </div>
+            </div>
+            <div class="summary-card highlight">
+                <div class="card-icon">📉</div>
+                <div class="card-content">
+                    <div class="card-label">Reducción Posible</div>
+                    <div class="card-value">{{ data.proyeccion.reduccion_percentual }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recomendaciones -->
+    <div class="section recommendations">
+        <h2>💡 Recomendaciones de Ahorro Energético</h2>
+        
+        {% for rec in data.recomendaciones %}
+        <div class="recommendation-item">
+            <div class="rec-header-line">
+                <h3>{{ rec.titulo }}</h3>
+                <span class="priority-badge priority-{{ rec.prioridad.lower() }}">{{ rec.prioridad }}</span>
+            </div>
+            <div class="rec-category">{{ rec.categoria }}</div>
+            <p class="rec-description">{{ rec.descripcion }}</p>
+            
+            <div class="rec-grid">
+                <div class="rec-stat-box">
+                    <div class="stat-icon">📉</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Impacto en Reducción</div>
+                        <div class="stat-value">{{ rec.impacto_reduccion }}</div>
+                    </div>
+                </div>
+                
+                <div class="rec-stat-box">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Ahorro Mensual</div>
+                        <div class="stat-value">€{{ "%.0f"|format(rec.ahorro_mensual) }}</div>
+                    </div>
+                </div>
+                
+                <div class="rec-stat-box">
+                    <div class="stat-icon">💸</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Ahorro Anual</div>
+                        <div class="stat-value">€{{ "%.0f"|format(rec.ahorro_anual) }}</div>
+                    </div>
+                </div>
+                
+                <div class="rec-stat-box">
+                    <div class="stat-icon">💳</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Inversión Estimada</div>
+                        <div class="stat-value">€{{ "{:,}".format(rec.inversion_estimada) }}</div>
+                    </div>
+                </div>
+                
+                <div class="rec-stat-box">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Recuperación</div>
+                        <div class="stat-value">{{ rec.payback_años }} años</div>
+                    </div>
+                </div>
+                
+                <div class="rec-stat-box">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <div class="stat-label">ROI a 5 años</div>
+                        <div class="stat-value">{{ ((rec.ahorro_anual * 5 - rec.inversion_estimada) / rec.inversion_estimada * 100) | round(1) }}%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Resumen de Inversión -->
+    <div class="section investment-summary">
+        <h2>💎 Resumen de Inversión Total</h2>
+        <div class="investment-grid">
+            <div class="investment-item">
+                <div class="inv-label">Inversión Total Estimada</div>
+                <div class="inv-value">€{{ "{:,}".format(data.proyeccion.inversion_total) }}</div>
+            </div>
+            <div class="investment-item">
+                <div class="inv-label">Ahorro Mensual Potencial</div>
+                <div class="inv-value">€{{ "%.0f"|format(data.proyeccion.ahorro_potencial_mensual) }}</div>
+            </div>
+            <div class="investment-item">
+                <div class="inv-label">Ahorro Anual Potencial</div>
+                <div class="inv-value highlight">€{{ "{:,}".format(data.proyeccion.ahorro_potencial_anual) }}</div>
+            </div>
+            <div class="investment-item">
+                <div class="inv-label">Tiempo de Recuperación</div>
+                <div class="inv-value">{{ data.proyeccion.payback_promedio }} años</div>
+            </div>
+            <div class="investment-item">
+                <div class="inv-label">ROI a 5 años</div>
+                <div class="inv-value">+{{ data.proyeccion.roi_5años }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparativa -->
+    <div class="section comparative">
+        <h2>📊 Análisis Comparativo</h2>
+        <div class="comparative-grid">
+            <div class="comp-item">
+                <div class="comp-label">Tu consumo actual</div>
+                <div class="comp-bar">
+                    <div class="comp-fill current" style="width: 100%"></div>
+                </div>
+                <div class="comp-value">€{{ "%.2f"|format(data.comparativa.tu_consumo) }}</div>
+            </div>
+            <div class="comp-item">
+                <div class="comp-label">Con las mejoras implementadas</div>
+                <div class="comp-bar">
+                    <div class="comp-fill improved" style="width: {{ (data.comparativa.tu_potencial / data.comparativa.tu_consumo * 100) }}%"></div>
+                </div>
+                <div class="comp-value">€{{ "%.2f"|format(data.comparativa.tu_potencial) }}</div>
+            </div>
+            <div class="comp-item">
+                <div class="comp-label">Vecinos similares</div>
+                <div class="comp-bar">
+                    <div class="comp-fill" style="width: 85%"></div>
+                </div>
+                <div class="comp-value">€{{ "%.2f"|format(data.comparativa.vecinos_similares) }}</div>
+            </div>
+            <div class="comp-item">
+                <div class="comp-label">Promedio en España</div>
+                <div class="comp-bar">
+                    <div class="comp-fill" style="width: 75%"></div>
+                </div>
+                <div class="comp-value">€{{ "%.2f"|format(data.comparativa.promedio_espana) }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="report-footer">
+        <p class="footer-title">⚡ Asesor Energético Inteligente</p>
+        <p class="footer-text">Este informe ha sido generado específicamente para {{ data.nombre }}</p>
+        <p class="footer-text">Documento confidencial. No compartir sin autorización.</p>
+        <p class="footer-contact">Para más información, contacte con: info@asesorenergético.com | Tel: 900 100 100</p>
+    </div>
+
+    <!-- Acciones -->
+    <div class="actions">
+        <button onclick="window.print()" class="btn-print">🖨️ Imprimir Informe</button>
+        <button onclick="window.close()" class="btn-close">Cerrar</button>
+    </div>
+
+    <script>
+        // Auto-scroll al top cuando se carga
+        window.onload = function() {
+            window.scrollTo(0, 0);
+        };
+    </script>
+</body>
+</html>
+

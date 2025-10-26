@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesor Energético Inteligente</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>⚡ Asesor Energético</h1>
+            </div>
+            <nav class="nav">
+                <a href="#inicio">Inicio</a>
+                <a href="#servicios">Servicios</a>
+                <a href="#ventajas">Ventajas</a>
+                <a href="/login" class="btn-primary">Acceder al Asesor</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Asesor Energético Inteligente</h1>
+                <p class="hero-subtitle">Optimiza tu consumo energético y ahorra hasta un 60% en tu factura con recomendaciones personalizadas</p>
+                <div class="hero-buttons">
+                    <a href="#calculadora" class="btn btn-large">Comenzar Análisis</a>
+                    <a href="#servicios" class="btn btn-outline">Conocer Más</a>
+                    <button class="btn btn-client" onclick="openClientModal()">👤 Ya Soy Cliente</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number">12,847</div>
+                        <div class="stat-label">Clientes activos</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">€2.4M</div>
+                        <div class="stat-label">Ahorro acumulado</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">45%</div>
+                        <div class="stat-label">Ahorro promedio</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="illustration">
+                    <div class="icon-box">🏠</div>
+                    <div class="icon-box">💡</div>
+                    <div class="icon-box">⚡</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="servicios">
+        <div class="container">
+            <h2 class="section-title">Nuestros Servicios</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <h3>Análisis de Consumo</h3>
+                    <p>Conoce en detalle tu consumo energético mes a mes con gráficos interactivos y comparativas</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">💡</div>
+                    <h3>Recomendaciones Personalizadas</h3>
+                    <p>Recibe sugerencias específicas para tu hogar con estimaciones de ahorro reales</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🎯</div>
+                    <h3>Planes de Acción</h3>
+                    <p>Implementa mejoras graduales con planes adaptados a tu presupuesto y necesidades</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📈</div>
+                    <h3>Seguimiento Continuo</h3>
+                    <p>Monitorea tu progreso y optimiza tus resultados con actualizaciones periódicas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits" id="ventajas">
+        <div class="container">
+            <h2 class="section-title">¿Por Qué Elegirnos?</h2>
+            <div class="benefits-content">
+                <div class="benefit-item">
+                    <div class="benefit-number">01</div>
+                    <h3>Ahorro Garantizado</h3>
+                    <p>Nuestros clientes ahorran un promedio de 45% en sus facturas energéticas</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-number">02</div>
+                    <h3>Tecnología Avanzada</h3>
+                    <p>Plataforma inteligente con IA que aprende de tu consumo y ofrece recomendaciones precisas</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-number">03</div>
+                    <h3>Fácil de Usar</h3>
+                    <p>Interfaz intuitiva que no requiere conocimientos técnicos. Todo en un solo clic</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-number">04</div>
+                    <h3>Personalizado</h3>
+                    <p>Cada recomendación está adaptada a tu tipo de vivienda, ubicación y hábitos</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section class="calculator" id="calculadora">
+        <div class="container">
+            <h2 class="section-title">💰 Calcula Tu Ahorro Energético</h2>
+            <p class="calculator-subtitle">Descubre cuánto puedes ahorrar en tu factura energética en menos de 2 minutos</p>
+            
+            <div class="calculator-wrapper" id="calculatorWrapper">
+                <!-- Formulario -->
+                <div class="calculator-form" id="calculatorForm">
+                    <form id="energyCalcForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tipo_vivienda">Tipo de vivienda *</label>
+                                <select id="tipo_vivienda" name="tipo_vivienda" required>
+                                    <option value="">Selecciona...</option>
+                                    <option value="Piso">Piso</option>
+                                    <option value="Casa">Casa</option>
+                                    <option value="Ático">Ático</option>
+                                    <option value="Casa adosada">Casa adosada</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="metros">Metros cuadrados *</label>
+                                <input type="number" id="metros" name="metros" required min="30" max="500" placeholder="Ej: 85">
+                            </div>
+                            <div class="form-group">
+                                <label for="habitantes">Número de habitantes *</label>
+                                <input type="number" id="habitantes" name="habitantes" required min="1" max="10" placeholder="Ej: 3">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="consumo_mensual">Consumo mensual aproximado (kWh) *</label>
+                                <input type="number" id="consumo_mensual" name="consumo_mensual" required min="300" max="3000" placeholder="Ej: 1200">
+                                <small>Lo puedes encontrar en tu factura de la luz</small>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-large btn-calculate">
+                            🎯 Calcular Mi Ahorro
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Resultados -->
+                <div class="calculator-results" id="calculatorResults" style="display: none;">
+                    <div class="results-header">
+                        <h3>✨ Tu Potencial de Ahorro</h3>
+                        <div class="total-saving">
+                            <span class="saving-label">Ahorro anual estimado</span>
+                            <span class="saving-amount" id="totalSaving">€0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="results-grid" id="resultsGrid">
+                        <!-- Se rellena con JavaScript -->
+                    </div>
+                    
+                </div>
+                
+                <!-- Tarifas -->
+                <div class="tariffs-section" id="tariffsSection" style="display: none;">
+                    <div class="tariffs-header">
+                        <h2>💎 Elige Tu Plan de Optimización Energética</h2>
+                        <p class="tariffs-subtitle">Selecciona el plan que mejor se adapte a tus necesidades y presupuesto</p>
+                    </div>
+                    
+                    <div class="tariffs-grid" id="tariffsGrid">
+                        <!-- Se rellena con JavaScript -->
+                    </div>
+                    
+                    <div class="tariffs-actions">
+                        <button class="btn btn-large btn-highlight" onclick="openContractModal()" id="btnContractNow">
+                            📞 Solicitar Información
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Modal de Contratación -->
+                <div id="contractModal" class="modal">
+                    <div class="modal-content contract-modal">
+                        <div class="modal-header">
+                            <div>
+                                <h2>📞 Solicitar Información</h2>
+                                <p class="discount-badge">Team Contacto 24h</p>
+                            </div>
+                            <span class="close" onclick="closeContractModal()">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="contract-summary" style="background: linear-gradient(135deg, rgba(142, 197, 252, 0.1), rgba(59, 130, 246, 0.1)); padding: 20px; border-radius: 15px; margin-bottom: 25px;">
+                                <h3 style="margin-bottom: 15px; color: var(--blue-dark);">📋 Plan Seleccionado</h3>
+                                <p style="font-size: 18px; font-weight: 600; color: #1F2937;" id="planInfoDisplay"></p>
+                                <p style="font-size: 16px; color: var(--gray-dark); margin-top: 10px;">Nuestro equipo te contactará para ofrecerte el plan completo</p>
+                            </div>
+                            
+                            <form id="contractForm" onsubmit="handleLead(event)">
+                                <h3>Tus Datos de Contacto</h3>
+                                <p style="margin-bottom: 20px; color: var(--gray-dark); font-size: 14px;">Te contactaremos para ofrecerte el plan seleccionado</p>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="nombre_lead">Nombre completo *</label>
+                                        <input type="text" id="nombre_lead" name="nombre" required placeholder="Ej: Juan García Pérez">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="email_lead">Email *</label>
+                                        <input type="email" id="email_lead" name="email" required placeholder="tu@email.com">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="telefono_lead">Teléfono *</label>
+                                        <input type="tel" id="telefono_lead" name="telefono" required placeholder="Ej: 612345678" maxlength="15">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="tipo_vivienda_lead">Tipo de vivienda *</label>
+                                        <select id="tipo_vivienda_lead" name="tipo_vivienda" required>
+                                            <option value="">Selecciona...</option>
+                                            <option value="Piso">Piso</option>
+                                            <option value="Casa">Casa</option>
+                                            <option value="Ático">Ático</option>
+                                            <option value="Casa adosada">Casa adosada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-check">
+                                    <input type="checkbox" id="terms" required>
+                                    <label for="terms">Acepto las condiciones generales y la política de privacidad</label>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-cancel" onclick="closeContractModal()">Cancelar</button>
+                                    <button type="submit" class="btn btn-large btn-contract">
+                                        📞 Solicitar Información
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Cliente Existente -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content contract-modal">
+            <div class="modal-header">
+                <div>
+                    <h2>👤 Acceso Cliente Existence</h2>
+                    <p class="discount-badge">Ofertas Exclusivas para Ti</p>
+                </div>
+                <span class="close" onclick="closeClientModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="contract-summary" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1)); padding: 20px; border-radius: 15px; margin-bottom: 25px;">
+                    <h3 style="margin-bottom: 15px; color: #10B981;">🎁 Beneficios Exclusivos</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 10px;">✅ <strong>30% de descuento</strong> en paneles solares</li>
+                        <li style="margin-bottom: 10px;">✅ <strong>20% de descuento</strong> en aislamiento térmico</li>
+                        <li style="margin-bottom: 10px;">✅ <strong>15% adicional</strong> si contratas pack completo</li>
+                        <li>✅ Ofertas personalizadas basadas en tu consumo actual</li>
+                    </ul>
+                </div>
+                
+                <form id="clientForm" onsubmit="handleFindClient(event)">
+                    <h3>Introduce Tu CUP / Número de Cliente</h3>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="cup_client">CUP o Número de Factura *</label>
+                            <input type="text" id="cup_client" name="cup" required placeholder="Ej: 00012345678">
+                            <small>Lo puedes encontrar en tu última factura</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel" onclick="closeClientModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-large btn-contract">
+                            🔍 Buscar Mis Ofertas Exclusivas
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Procesamiento IA -->
+    <div id="iaProcessingModal" class="modal">
+        <div class="modal-content ia-modal">
+            <div class="ia-processing">
+                <div class="ia-icon-animation">
+                    <div class="ia-pulse"></div>
+                    <div class="ia-icon">🤖</div>
+                </div>
+                <h2 class="ia-title">Procesando con IA...</h2>
+                <p class="ia-subtitle">Analizando tu perfil energético</p>
+                
+                <div class="ia-progress">
+                    <div class="ia-progress-bar" id="iaProgressBar"></div>
+                </div>
+                
+                <div class="ia-status" id="iaStatus">
+                    Conectando con el sistema de análisis...
+                </div>
+                
+                <div class="ia-trends">
+                    <h3>📊 Simulación de Tendencias</h3>
+                    <div class="ia-trend-grid" id="iaTrendGrid">
+                        <!-- Se rellenará con JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>¿Listo para empezar a ahorrar?</h2>
+                <p>Únete a miles de clientes que ya están optimizando su consumo energético</p>
+                <a href="/login" class="btn btn-large">Acceder al Asesor Ahora</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>⚡ Asesor Energético</h3>
+                    <p>Tu partner en eficiencia energética</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces</h4>
+                    <ul>
+                        <li><a href="#inicio">Inicio</a></li>
+                        <li><a href="#servicios">Servicios</a></li>
+                        <li><a href="#ventajas">Ventajas</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <ul>
+                        <li>Email: info@asesorenergético.com</li>
+                        <li>Tel: 900 100 100</li>
+                        <li>Horario: Lun-Vie 9:00-20:00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Asesor Energético. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Calculadora energética
+        document.getElementById('energyCalcForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                tipo_vivienda: formData.get('tipo_vivienda'),
+                metros: parseInt(formData.get('metros')),
+                habitantes: parseInt(formData.get('habitantes')),
+                consumo_mensual: parseInt(formData.get('consumo_mensual'))
+            };
+            
+            // Mostrar simulación de IA
+            showIAProcessing();
+            
+            // Simular llamada a la IA con delay
+            setTimeout(async () => {
+                try {
+                    const response = await fetch('/api/quick-calculate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const results = await response.json();
+                    
+                    // Cerrar modal de IA y mostrar resultados
+                    hideIAProcessing();
+                    showCalculatorResults(results);
+                } catch (error) {
+                    console.error('Error:', error);
+                    hideIAProcessing();
+                    alert('Error al calcular el ahorro. Por favor, intenta de nuevo.');
+                }
+            }, 2500); // 2.5 segundos de simulación
+        });
+        
+        function showCalculatorResults(results) {
+            // Ocultar formulario y mostrar resultados
+            document.getElementById('calculatorForm').style.display = 'none';
+            document.getElementById('calculatorResults').style.display = 'block';
+            
+            // Actualizar ahorro total
+            const totalSaving = results.recomendaciones.reduce((sum, rec) => sum + rec.ahorro_anual, 0);
+            document.getElementById('totalSaving').textContent = `€${Math.round(totalSaving).toLocaleString()}`;
+            
+            // Mostrar recomendaciones principales (máximo 3)
+            const topRecommendations = results.recomendaciones.slice(0, 3);
+            const resultsGrid = document.getElementById('resultsGrid');
+            
+            resultsGrid.innerHTML = topRecommendations.map(rec => `
+                <div class="result-card">
+                    <div class="result-icon">${getIconForCategory(rec.categoria)}</div>
+                    <h4>${rec.titulo}</h4>
+                    <p class="result-impact">Reducción: ${rec.impacto_reduccion}</p>
+                    <div class="result-savings">
+                        <div class="savings-item">
+                            <span class="savings-label">Ahorro mensual</span>
+                            <span class="savings-amount">€${Math.round(rec.ahorro_mensual)}</span>
+                        </div>
+                        <div class="savings-item">
+                            <span class="savings-label">Ahorro anual</span>
+                            <span class="savings-amount">€${Math.round(rec.ahorro_anual)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Mostrar tarifas
+            showTariffs(results);
+            
+            // Scroll suave a los resultados
+            document.getElementById('calculatorResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function showTariffs(results) {
+            const totalSaving = results.recomendaciones.reduce((sum, rec) => sum + rec.ahorro_anual, 0);
+            
+            // Definir tarifas basadas en el ahorro potencial
+            const tariffs = [
+                {
+                    name: "Plan Optimizador Solar",
+                    icon: "☀️",
+                    price: Math.round(totalSaving * 0.15),
+                    original_price: Math.round(totalSaving * 0.18),
+                    savings: totalSaving,
+                    features: [
+                        "Instalación de paneles solares",
+                        "Sistema de monitoreo inteligente",
+                        "Mantenimiento anual incluido",
+                        "Garantía de 25 años",
+                        "Ahorro estimado: " + Math.round(totalSaving * 0.55) + "€/año"
+                    ],
+                    best_for: "Máximo ahorro energético",
+                    priority: "Más popular"
+                },
+                {
+                    name: "Plan Eficiencia Integral",
+                    icon: "⚡",
+                    price: Math.round(totalSaving * 0.10),
+                    original_price: Math.round(totalSaving * 0.12),
+                    savings: Math.round(totalSaving * 0.75),
+                    features: [
+                        "Mejora de electrodomésticos eficientes",
+                        "Aislamiento térmico completo",
+                        "Sistema de domótica básico",
+                        "Asesoramiento personalizado",
+                        "Ahorro estimado: " + Math.round(totalSaving * 0.75) + "€/año"
+                    ],
+                    best_for: "Renovación completa del hogar",
+                    priority: "Más recomendado"
+                },
+                {
+                    name: "Plan Eficiencia Esencial",
+                    icon: "🏠",
+                    price: Math.round(totalSaving * 0.06),
+                    original_price: Math.round(totalSaving * 0.08),
+                    savings: Math.round(totalSaving * 0.45),
+                    features: [
+                        "Renovación de electrodomésticos principales",
+                        "Mejora de aislamiento en zonas clave",
+                        "Ahorro inmediato garantizado",
+                        "Financiación disponible",
+                        "Ahorro estimado: " + Math.round(totalSaving * 0.45) + "€/año"
+                    ],
+                    best_for: "Inversión inicial moderada",
+                    priority: "Mejor relación calidad-precio"
+                }
+            ];
+            
+            // Mostrar sección de tarifas
+            document.getElementById('tariffsSection').style.display = 'block';
+            
+            // Generar HTML de tarifas
+            const tariffsGrid = document.getElementById('tariffsGrid');
+            tariffsGrid.innerHTML = tariffs.map((tariff, index) => `
+                <div class="tariff-card" onclick="selectTariff(${index}, '${tariff.name}', ${tariff.price})">
+                    ${tariff.priority ? `<div class="tariff-badge">${tariff.priority}</div>` : ''}
+                    <div class="tariff-icon">${tariff.icon}</div>
+                    <h3>${tariff.name}</h3>
+                    <div class="tariff-price">
+                        <span class="price-current">€${tariff.price.toLocaleString()}</span>
+                        <span class="price-original">€${tariff.original_price.toLocaleString()}</span>
+                    </div>
+                    <p class="tariff-savings">Ahorro: €${Math.round(tariff.savings).toLocaleString()}/año</p>
+                    <ul class="tariff-features">
+                        ${tariff.features.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                    <button class="btn-select-tariff">Seleccionar Plan</button>
+                </div>
+            `).join('');
+            
+            // Guardar tarifas globalmente
+            window.tariffs = tariffs;
+            
+            // Deshabilitar botón inicialmente
+            document.getElementById('btnContractNow').disabled = true;
+        }
+        
+        let selectedTariff = null;
+        
+        function selectTariff(index, name, price) {
+            // Remover selección anterior
+            document.querySelectorAll('.tariff-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Añadir selección actual
+            const cards = document.querySelectorAll('.tariff-card');
+            if (cards[index]) {
+                cards[index].classList.add('selected');
+            }
+            
+            // Guardar tarifa seleccionada
+            selectedTariff = { index, name, price };
+            
+            // Habilitar botón de solicitar información
+            document.getElementById('btnContractNow').disabled = false;
+            document.getElementById('btnContractNow').innerHTML = `📞 Informarme sobre ${name}`;
+        }
+        
+        function getIconForCategory(categoria) {
+            const icons = {
+                'Energía Solar': '☀️',
+                'Eficiencia Energética': '⚡',
+                'Aislamiento': '🏠',
+                'Automatización': '🤖',
+                'Climatización': '❄️'
+            };
+            return icons[categoria] || '💡';
+        }
+        
+        // Funciones para modal de contratación
+        let calculatorResults = null;
+        
+        function openContractModal() {
+            // Verificar que hay una tarifa seleccionada
+            if (!selectedTariff) {
+                alert('Por favor, selecciona un plan primero');
+                return;
+            }
+            
+            document.getElementById('contractModal').style.display = 'block';
+            
+            // Actualizar información del plan en el modal
+            const planInfoDisplay = document.getElementById('planInfoDisplay');
+            if (planInfoDisplay) {
+                const totalSaving = parseInt(document.getElementById('totalSaving').textContent.replace(/[€,]/g, ''));
+                const tariffPrice = selectedTariff.price;
+                const discountPrice = Math.round(tariffPrice * 0.8); // 20% descuento
+                
+                planInfoDisplay.innerHTML = `
+                    <strong>${selectedTariff.name}</strong><br>
+                    <span style="color: #10B981; font-size: 20px; font-weight: bold;">Ahorro estimado: €${totalSaving.toLocaleString()}/año</span><br>
+                    <span style="color: var(--gray-dark); font-size: 14px;">Inversión: €${discountPrice.toLocaleString()} (con 20% descuento)</span>
+                `;
+            }
+        }
+        
+        function closeContractModal() {
+            document.getElementById('contractModal').style.display = 'none';
+        }
+        
+        function showSuccessModal() {
+            document.getElementById('contractModal').style.display = 'none';
+            
+            // Actualizar nombre del plan en el modal
+            const planNameElement = document.getElementById('planName');
+            if (selectedTariff && planNameElement) {
+                planNameElement.textContent = selectedTariff.name;
+            }
+            
+            document.getElementById('successModal').style.display = 'block';
+        }
+        
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+        
+        // Guardar datos de la calculadora
+        let calculatorFormData = null;
+        
+        // Capturar datos cuando se calcula
+        document.getElementById('energyCalcForm').addEventListener('submit', function(e) {
+            const formData = new FormData(e.target);
+            calculatorFormData = {
+                tipo_vivienda: formData.get('tipo_vivienda'),
+                metros: parseInt(formData.get('metros')),
+                habitantes: parseInt(formData.get('habitantes')),
+                consumo_mensual: parseInt(formData.get('consumo_mensual'))
+            };
+        });
+        
+        function handleLead(event) {
+            event.preventDefault();
+            
+            // Obtener datos del formulario
+            const formData = new FormData(event.target);
+            const leadData = {
+                nombre: formData.get('nombre'),
+                email: formData.get('email'),
+                telefono: formData.get('telefono'),
+                tipo_vivienda: formData.get('tipo_vivienda')
+            };
+            
+            // Guardar el lead como usuario temporal con datos básicos
+            fetch('/api/save-lead', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    lead_data: leadData,
+                    calculator_data: calculatorFormData,
+                    selected_tariff: selectedTariff
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Mostrar mensaje de éxito
+                    alert('✅ Nuestro equipo se pondrá en contacto contigo lo antes posible');
+                    // Redirigir a la página de detalle de consumo
+                    window.location.href = '/detalle-consumo';
+                } else {
+                    alert('Error al guardar: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al procesar la solicitud');
+            });
+        }
+        
+        // Funciones para modal de cliente existente
+        function openClientModal() {
+            document.getElementById('clientModal').style.display = 'block';
+        }
+        
+        function closeClientModal() {
+            document.getElementById('clientModal').style.display = 'none';
+        }
+        
+        function handleFindClient(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const cup = formData.get('cup');
+            
+            // Buscar cliente
+            fetch('/api/find-client', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ cup: cup })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirigir directamente a la página de detalle de consumo
+                    // (las ofertas especiales se calculan automáticamente)
+                    window.location.href = '/detalle-consumo';
+                } else {
+                    alert('Cliente no encontrado. Verifica tu CUP.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al buscar cliente');
+            });
+        }
+        
+        function showIAProcessing() {
+            document.getElementById('iaProcessingModal').style.display = 'block';
+            
+            // Iniciar animaciones
+            let progress = 0;
+            const progressBar = document.getElementById('iaProgressBar');
+            const statusElement = document.getElementById('iaStatus');
+            
+            const messages = [
+                'Analizando perfil energético...',
+                'Calculando consumo futuro...',
+                'Proyectando tendencias de precios...',
+                'Identificando oportunidades de ahorro...',
+                'Generando recomendaciones personalizadas...',
+                'Finalizando análisis...'
+            ];
+            
+            let messageIndex = 0;
+            
+            const progressInterval = setInterval(() => {
+                progress += 2;
+                if (progressBar) progressBar.style.width = progress + '%';
+                
+                // Cambiar mensaje cada 8%
+                if (progress % 33 === 0 && messageIndex < messages.length) {
+                    if (statusElement) statusElement.textContent = messages[messageIndex];
+                    messageIndex++;
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                }
+            }, 50);
+            
+            // Simular tendencias
+            simularTendencias();
+        }
+        
+        function hideIAProcessing() {
+            document.getElementById('iaProcessingModal').style.display = 'none';
+        }
+        
+        function simularTendencias() {
+            const trendGrid = document.getElementById('iaTrendGrid');
+            if (!trendGrid) return;
+            
+            const tendencias = [
+                { icon: '📈', label: 'Precio Energía 2025', value: '+4.2%', trend: 'up' },
+                { icon: '☀️', label: 'Adopción Solar', value: '+32%', trend: 'up' },
+                { icon: '⚡', label: 'Eficiencia Media', value: '+8%', trend: 'up' },
+                { icon: '💰', label: 'Ahorro Potencial', value: '+€1,200', trend: 'up' },
+                { icon: '🏠', label: 'Hogares Conectados', value: '12.5M', trend: 'neutral' },
+                { icon: '🌍', label: 'Emisiones Reducidas', value: '-15%', trend: 'down' }
+            ];
+            
+            trendGrid.innerHTML = tendencias.map(t => `
+                <div class="ia-trend-item">
+                    <div class="ia-trend-icon">${t.icon}</div>
+                    <div class="ia-trend-content">
+                        <div class="ia-trend-label">${t.label}</div>
+                        <div class="ia-trend-value ${t.trend}">${t.value}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const contractModal = document.getElementById('contractModal');
+            const clientModal = document.getElementById('clientModal');
+            const iaModal = document.getElementById('iaProcessingModal');
+            
+            if (event.target === contractModal) {
+                closeContractModal();
+            }
+            if (event.target === clientModal) {
+                closeClientModal();
+            }
+            if (event.target === iaModal) {
+                hideIAProcessing();
+            }
+        }
+    </script>
+</body>
+</html>
+

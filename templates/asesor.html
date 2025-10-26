@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Asesor Energético</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/asesor.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>⚡ Asesor Energético</h2>
+            <p class="sidebar-subtitle">Asesor Energético</p>
+        </div>
+        
+        <!-- Selector de Usuario -->
+        <div class="user-selector">
+            <h3 class="section-title">👥 Usuario Actual</h3>
+            <div class="current-user-card">
+                <div class="user-info-large">
+                    <div class="user-name-large">{{ data.nombre }}</div>
+                    <div class="user-factura">Factura: {{ data.factura }}</div>
+                    <div class="user-address">{{ data.direccion }}</div>
+                </div>
+            </div>
+            
+            <button class="btn-select-user" onclick="openUserSelector()">
+                🔄 Cambiar Usuario
+            </button>
+            
+            <button class="btn-add-custom" onclick="openAddUserForm()">
+                ➕ Crear Nuevo Usuario
+            </button>
+        </div>
+        
+        <!-- Botón de Cerrar Sesión -->
+        <div style="padding: 20px; border-top: 1px solid #e0e0e0;">
+            <a href="/logout" class="btn-logout" style="display: block; padding: 12px; background: #ff4444; color: white; text-align: center; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s;">
+                🚪 Cerrar Sesión
+            </a>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-link">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">Inicio</span>
+            </a>
+            <a href="#resumen" class="nav-link active">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Resumen</span>
+            </a>
+            <a href="#consumo" class="nav-link">
+                <span class="nav-icon">📈</span>
+                <span class="nav-text">Mi Consumo</span>
+            </a>
+            <a href="#recomendaciones" class="nav-link">
+                <span class="nav-icon">💡</span>
+                <span class="nav-text">Recomendaciones</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Modal Selector de Usuarios -->
+    <div id="userSelectorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Seleccionar Usuario</h2>
+                <span class="close" onclick="closeUserSelector()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p class="modal-info">Usuarios de prueba disponibles:</p>
+                <div class="users-list" id="usersList">
+                    <!-- Se rellena con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Crear Nuevo Usuario -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>➕ Crear Nuevo Usuario</h2>
+                <span class="close" onclick="closeAddUserForm()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm" onsubmit="handleAddUser(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre completo *</label>
+                            <input type="text" name="nombre" required placeholder="Ej: Juan García Pérez">
+                        </div>
+                        <div class="form-group">
+                            <label>Número de factura *</label>
+                            <input type="text" name="factura" required placeholder="Ej: 00012345678">
+                        </div>
+                        <div class="form-group">
+                            <label>CUP (Número Único de Instalación) *</label>
+                            <input type="text" name="cup" required placeholder="Ej: ES1234567890123456789012" maxlength="22">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Dirección</label>
+                            <input type="text" name="direccion" placeholder="Ej: Calle Mayor 15, Madrid">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de vivienda *</label>
+                            <select name="tipo_vivienda" required>
+                                <option value="">Selecciona...</option>
+                                <option value="Piso">Piso</option>
+                                <option value="Casa">Casa</option>
+                                <option value="Ático">Ático</option>
+                                <option value="Casa adosada">Casa adosada</option>
+                                <option value="Chalet">Chalet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Metros cuadrados *</label>
+                            <input type="number" name="metros" required min="30" max="500" placeholder="Ej: 85">
+                        </div>
+                        <div class="form-group">
+                            <label>Número de habitantes *</label>
+                            <input type="number" name="habitantes" required min="1" max="10" placeholder="Ej: 3">
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>📊 Consumo Mensual (últimos 6 meses)</h3>
+                        <p class="help-text">Introduce tu consumo en kWh por mes</p>
+                        <div class="consumo-grid" id="consumoGrid">
+                            <div class="consumo-item">
+                                <label>Enero</label>
+                                <input type="number" name="consumo_enero" required min="0" placeholder="kWh">
+                            </div>
+                            <div class="consumo-item">
+                                <label>Febrero</label>
+                                <input type="number" name="consumo_febrero" required min="0" placeholder="kWh">
+                            </div>
+                            <div class="consumo-item">
+                                <label>Marzo</label>
+                                <input type="number" name="consumo_marzo" required min="0" placeholder="kWh">
+                            </div>
+                            <div class="consumo-item">
+                                <label>Abril</label>
+                                <input type="number" name="consumo_abril" required min="0" placeholder="kWh">
+                            </div>
+                            <div class="consumo-item">
+                                <label>Mayo</label>
+                                <input type="number" name="consumo_mayo" required min="0" placeholder="kWh">
+                            </div>
+                            <div class="consumo-item">
+                                <label>Junio</label>
+                                <input type="number" name="consumo_junio" required min="0" placeholder="kWh">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Tarifas -->
+                    <div class="form-section">
+                        <h3>💎 Selecciona Tu Tarifa de Interés</h3>
+                        <p class="help-text">Elige la tarifa que mejor se adapte a tu necesidad</p>
+                        <div class="tarifas-grid-modal">
+                            <label class="tarifa-option">
+                                <input type="radio" name="tarifa_seleccionada" value="Plan Optimizador Solar">
+                                <div class="tarifa-card-option">
+                                    <div class="tarifa-icon">☀️</div>
+                                    <h4>Plan Optimizador Solar</h4>
+                                    <p>Ideal para viviendas con gran consumo</p>
+                                    <div class="tarifa-price">€8,500</div>
+                                </div>
+                            </label>
+                            <label class="tarifa-option">
+                                <input type="radio" name="tarifa_seleccionada" value="Plan Eficiencia Integral">
+                                <div class="tarifa-card-option">
+                                    <div class="tarifa-icon">⚡</div>
+                                    <h4>Plan Eficiencia Integral</h4>
+                                    <p>Balance perfecto entre precio y eficiencia</p>
+                                    <div class="tarifa-price">€5,800</div>
+                                </div>
+                            </label>
+                            <label class="tarifa-option">
+                                <input type="radio" name="tarifa_seleccionada" value="Plan Eficiencia Esencial">
+                                <div class="tarifa-card-option">
+                                    <div class="tarifa-icon">🏠</div>
+                                    <h4>Plan Eficiencia Esencial</h4>
+                                    <p>Opciones básicas de ahorro</p>
+                                    <div class="tarifa-price">€3,200</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAddUserForm()">Cancelar</button>
+                        <button type="submit" class="btn-submit">Analizar Mi Ahorro</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-content">
+                <h1>Panel de Asesor Energético</h1>
+                <div class="header-actions">
+                    <button class="btn-primary-action" onclick="openGenerateContract()" title="Generar contrato">
+                        ✍️ Generar Contrato
+                    </button>
+                    <button class="btn-icon" onclick="location.reload()" title="Actualizar datos">🔄</button>
+                    <button class="btn-icon" onclick="window.open('/informe', '_blank')" title="Exportar informe">📥</button>
+                </div>
+            </div>
+            <p class="last-update">Última actualización: {{ data.fecha_actualizacion }}</p>
+        </header>
+
+        <!-- Selector de Tarifa -->
+        <div class="tarifa-selector-card">
+            <div class="tarifa-selector-header">
+                <h3>💎 Selecciona Tu Plan de Optimización</h3>
+                <p>Cambia el plan para ver recomendaciones y precios personalizados</p>
+            </div>
+            <div class="tarifa-selector-grid">
+                <label class="tarifa-selector-option" onclick="selectTarifaPanel('plan_solar', 'Plan Optimizador Solar', 8500)">
+                    <input type="radio" name="tarifa_panel" value="plan_solar" {% if data.get('tarifa_interes') == 'Plan Optimizador Solar' %}checked{% endif %}>
+                    <div class="tarifa-selector-card-inner">
+                        <div class="tarifa-selector-icon">☀️</div>
+                        <h4>Plan Optimizador Solar</h4>
+                        <div class="tarifa-selector-price">€8,500</div>
+                        <p>Ideal para máximo ahorro energético</p>
+                    </div>
+                </label>
+                <label class="tarifa-selector-option" onclick="selectTarifaPanel('plan_integral', 'Plan Eficiencia Integral', 5800)">
+                    <input type="radio" name="tarifa_panel" value="plan_integral" {% if data.get('tarifa_interes') == 'Plan Eficiencia Integral' %}checked{% endif %}>
+                    <div class="tarifa-selector-card-inner">
+                        <div class="tarifa-selector-icon">⚡</div>
+                        <h4>Plan Eficiencia Integral</h4>
+                        <div class="tarifa-selector-price">€5,800</div>
+                        <p>Balance perfecto precio/eficiencia</p>
+                    </div>
+                </label>
+                <label class="tarifa-selector-option" onclick="selectTarifaPanel('plan_esencial', 'Plan Eficiencia Esencial', 3200)">
+                    <input type="radio" name="tarifa_panel" value="plan_esencial" {% if data.get('tarifa_interes') == 'Plan Eficiencia Esencial' %}checked{% endif %}>
+                    <div class="tarifa-selector-card-inner">
+                        <div class="tarifa-selector-icon">🏠</div>
+                        <h4>Plan Eficiencia Esencial</h4>
+                        <div class="tarifa-selector-price">€3,200</div>
+                        <p>Opciones básicas de ahorro</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Vivienda Info Card -->
+        <div class="info-card">
+            <div class="info-item">
+                <span class="info-label">🏠 Tipo de vivienda:</span>
+                <span class="info-value">{{ data.tipo_vivienda }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">📏 Metros cuadrados:</span>
+                <span class="info-value">{{ data.metros_cuadrados }} m²</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">👨‍👩‍👧‍👦 Habitantes:</span>
+                <span class="info-value">{{ data.habitantes }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">💰 Gasto promedio mensual:</span>
+                <span class="info-value">€{{ "%.2f"|format(data.consumo_actual.promedio_mensual_euros) }}</span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <div class="stat-label">Consumo Actual</div>
+                    <div class="stat-value">{{ data.consumo_mensual[-1]['kwh'] }} kWh</div>
+                    <div class="stat-trend positive">↓ 8% vs mes anterior</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <div class="stat-label">Gasto Mensual</div>
+                    <div class="stat-value">€{{ data.consumo_mensual[-1]['euros'] }}</div>
+                    <div class="stat-trend positive">↓ 12% vs mes anterior</div>
+                </div>
+            </div>
+            <div class="stat-card highlight">
+                <div class="stat-icon">💸</div>
+                <div class="stat-content">
+                    <div class="stat-label">Ahorro Potencial Anual</div>
+                    <div class="stat-value">€{{ data.proyeccion.ahorro_potencial_anual }}</div>
+                    <div class="stat-trend">¡{{ data.proyeccion.reduccion_percentual }}% menos!</div>
+                </div>
+            </div>
+            <div class="stat-card highlight">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <div class="stat-label">ROI a 5 años</div>
+                    <div class="stat-value">+{{ data.proyeccion.roi_5años }}%</div>
+                    <div class="stat-trend">Inversión inteligente</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consumption Chart -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2>Evolución del Consumo (kWh)</h2>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-color blue"></span> Consumo Real</span>
+                </div>
+            </div>
+            <canvas id="consumoChart"></canvas>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="recommendations-section">
+            <div class="section-header">
+                <h2>💡 Recomendaciones de Ahorro Personalizadas</h2>
+                <span class="badge">{{ data.recomendaciones|length }} recomendaciones</span>
+            </div>
+            <div class="recommendations-grid">
+                {% for rec in data.recomendaciones %}
+                <div class="recommendation-card" data-tarifa="{{ rec.tarifa_asignada | default('todas') }}">
+                    <div class="rec-header">
+                        <span class="rec-category">{{ rec.categoria }}</span>
+                        <span class="rec-priority priority-{{ rec.prioridad.lower() }}">
+                            {{ rec.prioridad }}
+                        </span>
+                    </div>
+                    <h3>{{ rec.titulo }}</h3>
+                    <p>{{ rec.descripcion }}</p>
+                    
+                    <div class="rec-impact">
+                        <div class="impact-icon">📉</div>
+                        <div class="impact-text">Reducción: {{ rec.impacto_reduccion }}</div>
+                    </div>
+                    
+                    <div class="rec-stats">
+                        <div class="rec-stat">
+                            <span class="stat-label">Ahorro mensual</span>
+                            <span class="stat-value">€{{ "%.0f"|format(rec.ahorro_mensual) }}</span>
+                        </div>
+                        <div class="rec-stat">
+                            <span class="stat-label">Ahorro anual</span>
+                            <span class="stat-value">€{{ "%.0f"|format(rec.ahorro_anual) }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="rec-investment">
+                        <div class="investment-row">
+                            <span class="inv-label">💰 Inversión:</span>
+                            <span class="inv-value">€{{ rec.inversion_estimada }}</span>
+                        </div>
+                        <div class="investment-row">
+                            <span class="inv-label">⏱️ Recuperación:</span>
+                            <span class="inv-value">{{ rec.payback_años }} años</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-recommendation">Ver plan de acción</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Investment Summary -->
+        <div class="investment-summary">
+            <div class="summary-header">
+                <h2>💎 Resumen de Inversión</h2>
+            </div>
+            <div class="summary-content">
+                <div class="summary-item">
+                    <div class="summary-label">Inversión total estimada</div>
+                    <div class="summary-value-large">€{{ "{:,}".format(data.proyeccion.inversion_total) }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Ahorro mensual potencial</div>
+                    <div class="summary-value">€{{ "%.0f"|format(data.proyeccion.ahorro_potencial_mensual) }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Ahorro anual potencial</div>
+                    <div class="summary-value highlight">€{{ "{:,}".format(data.proyeccion.ahorro_potencial_anual) }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Tiempo de recuperación promedio</div>
+                    <div class="summary-value">{{ data.proyeccion.payback_promedio }} años</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparative Analysis -->
+        <div class="comparative-section">
+            <h2>📊 Comparativa con Otros Hogares</h2>
+            <div class="comparative-grid">
+                <div class="comparative-item">
+                    <div class="comp-label">Tu consumo actual</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill current" style="width: 100%"></div>
+                    </div>
+                    <div class="comp-value">€{{ "%.2f"|format(data.comparativa.tu_consumo) }}</div>
+                </div>
+                <div class="comparative-item">
+                    <div class="comp-label">Con las mejoras</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill improved" id="comparativaProgressBar" style="width: {{ (data.comparativa.tu_potencial / data.comparativa.tu_consumo * 100) }}%"></div>
+                    </div>
+                    <div class="comp-value" id="comparativaPotencial">€{{ "%.2f"|format(data.comparativa.tu_potencial) }}</div>
+                </div>
+                <div class="comparative-item">
+                    <div class="comp-label">Vecinos similares</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                    <div class="comp-value">€{{ "%.2f"|format(data.comparativa.vecinos_similares) }}</div>
+                </div>
+                <div class="comparative-item">
+                    <div class="comp-label">Promedio España</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <div class="comp-value">€{{ "%.2f"|format(data.comparativa.promedio_espana) }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración del gráfico de consumo
+        const consumoData = {{ data.consumo_mensual | tojson }};
+        const ctx = document.getElementById('consumoChart').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: consumoData.map(item => item.mes),
+                datasets: [{
+                    label: 'Consumo (kWh)',
+                    data: consumoData.map(item => item.kwh),
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: 'rgb(59, 130, 246)',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Funciones de modales
+        function openUserSelector() {
+            document.getElementById('userSelectorModal').style.display = 'block';
+            loadUsers();
+        }
+
+        function closeUserSelector() {
+            document.getElementById('userSelectorModal').style.display = 'none';
+        }
+        
+        function selectTarifaPanel(tarifaId, tarifaName, precio) {
+            // Actualizar el radio button
+            document.querySelector(`input[value="${tarifaId}"]`).checked = true;
+            
+            // Guardar la tarifa seleccionada
+            sessionStorage.setItem('tarifa_seleccionada', tarifaName);
+            sessionStorage.setItem('tarifa_precio', precio);
+            
+            // Mostrar/ocultar recomendaciones según la tarifa
+            filtrarRecomendacionesPorTarifa(tarifaId);
+            
+            // Actualizar recomendaciones con el nuevo precio
+            actualizarRecomendacionesSegunTarifa(tarifaName, precio);
+        }
+        
+        function filtrarRecomendacionesPorTarifa(tarifaId) {
+            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+            let recomendacionesVisibles = 0;
+            
+            todasLasRecomendaciones.forEach(card => {
+                const tarifaAsignada = card.getAttribute('data-tarifa') || 'todas';
+                
+                let mostrar = false;
+                
+                // Lógica de filtrado
+                if (tarifaAsignada === 'todas') {
+                    mostrar = true;
+                } else if (tarifaId === 'plan_solar' && tarifaAsignada === 'plan_solar') {
+                    mostrar = true;
+                } else if (tarifaId === 'plan_integral' && tarifaAsignada === 'plan_integral') {
+                    mostrar = true;
+                } else if (tarifaId === 'plan_esencial' && tarifaAsignada === 'plan_esencial') {
+                    mostrar = true;
+                }
+                
+                if (mostrar) {
+                    card.style.display = 'block';
+                    recomendacionesVisibles++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Actualizar badge con el número de recomendaciones visibles
+            const badge = document.querySelector('.badge');
+            if (badge) {
+                badge.textContent = `${recomendacionesVisibles} recomendaciones`;
+            }
+            
+            // Scroll suave a la sección de recomendaciones
+            document.querySelector('.recommendations-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function actualizarRecomendacionesSegunTarifa(tarifaName, precioBase) {
+            // Buscar todas las tarjetas de recomendación
+            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+            
+            let factorInversion = 1;
+            let factorAhorro = 1;
+            
+            // Determinar factores según tarifa
+            switch(tarifaName) {
+                case 'Plan Optimizador Solar':
+                    factorInversion = 0.8;  // 20% descuento en inversión
+                    factorAhorro = 1.2;     // 20% más ahorro
+                    break;
+                case 'Plan Eficiencia Integral':
+                    factorInversion = 0.9;  // 10% descuento en inversión
+                    factorAhorro = 1.1;     // 10% más ahorro
+                    break;
+                case 'Plan Eficiencia Esencial':
+                    factorInversion = 1;
+                    factorAhorro = 1;
+                    break;
+            }
+            
+            // Solo procesar las tarjetas visibles
+            todasLasRecomendaciones.forEach(card => {
+                // Saltar si la tarjeta está oculta
+                if (card.style.display === 'none') return;
+                
+                // Actualizar inversión (el primer .inv-value es el de inversión)
+                const inversionElements = card.querySelectorAll('.inv-value');
+                const inversionElement = inversionElements[0]; // Primer elemento es la inversión
+                
+                if (inversionElement) {
+                    // Guardar valor original la primera vez
+                    if (!inversionElement.dataset.originalValue) {
+                        const valorTexto = inversionElement.textContent.replace(/[€,]/g, '');
+                        inversionElement.dataset.originalValue = parseInt(valorTexto) || 0;
+                    }
+                    
+                    let inversionOriginal = parseInt(inversionElement.dataset.originalValue);
+                    let nuevoPrecio = Math.round(inversionOriginal * factorInversion);
+                    inversionElement.textContent = `€${nuevoPrecio.toLocaleString()}`;
+                }
+                
+                // Actualizar ahorros (los dos .stat-value dentro de .rec-stats)
+                const recStats = card.querySelector('.rec-stats');
+                if (recStats) {
+                    const ahorroElements = recStats.querySelectorAll('.stat-value');
+                    ahorroElements.forEach((element, index) => {
+                        // Guardar valor original si no existe
+                        if (!element.dataset.originalValue) {
+                            const valorTexto = element.textContent.replace(/[€,]/g, '');
+                            element.dataset.originalValue = parseInt(valorTexto) || 0;
+                        }
+                        
+                        let ahorroOriginal = parseInt(element.dataset.originalValue);
+                        
+                        // Ajustar según la tarifa
+                        let nuevoAhorro = Math.round(ahorroOriginal * factorAhorro);
+                        element.textContent = `€${nuevoAhorro.toLocaleString()}`;
+                    });
+                }
+            });
+            
+            // Actualizar resumen total (DESPUÉS de actualizar las recomendaciones)
+            setTimeout(() => {
+                actualizarInversionTotal(); // Recalcular inversión total con precios actualizados
+                actualizarAhorroTotal(); // Recalcular ahorro total
+                actualizarResumenTotal(tarifaName);
+                actualizarTiempoRecuperacion(); // Recalcular tiempo de recuperación
+                actualizarComparativa(tarifaName);
+            }, 100);
+            
+            // Mostrar mensaje de actualización
+            mostrarNotificacion('📊 Cálculos actualizados según el plan ' + tarifaName);
+        }
+        
+        function actualizarResumenTotal(tarifaName) {
+            // Actualizar ROI en las stats
+            const statsSection = document.querySelector('.stats-grid');
+            if (statsSection) {
+                const statItems = statsSection.querySelectorAll('.stat-content');
+                statItems.forEach(statItem => {
+                    const label = statItem.querySelector('.stat-label');
+                    
+                    // Actualizar ROI
+                    if (label && label.textContent.includes('ROI')) {
+                        const valueElement = statItem.querySelector('.stat-value');
+                        if (valueElement) {
+                            // Buscar inversión total y ahorro anual para calcular ROI correcto
+                            let totalInversion = 0;
+                            let totalAhorroAnual = 0;
+                            
+                            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+                            todasLasRecomendaciones.forEach(card => {
+                                if (card.style.display !== 'none') {
+                                    const inversionElements = card.querySelectorAll('.inv-value');
+                                    const inversionElement = inversionElements[0];
+                                    if (inversionElement) {
+                                        const valorInversion = inversionElement.textContent.replace(/[€,]/g, '');
+                                        totalInversion += parseInt(valorInversion) || 0;
+                                    }
+                                    
+                                    const recStats = card.querySelector('.rec-stats');
+                                    if (recStats) {
+                                        const ahorroElements = recStats.querySelectorAll('.stat-value');
+                                        if (ahorroElements.length >= 2) {
+                                            const ahorroAnualTexto = ahorroElements[1].textContent.replace(/[€,]/g, '');
+                                            totalAhorroAnual += parseInt(ahorroAnualTexto) || 0;
+                                        }
+                                    }
+                                }
+                            });
+                            
+                            // Calcular ROI a 5 años: ((ahorro anual * 5) - inversión) / inversión * 100
+                            let roi = 0;
+                            if (totalInversion > 0) {
+                                const ahorro5Anos = totalAhorroAnual * 5;
+                                roi = ((ahorro5Anos - totalInversion) / totalInversion) * 100;
+                                roi = parseFloat(roi.toFixed(1));
+                            }
+                            
+                            valueElement.textContent = `+${roi}%`;
+                        }
+                    }
+                });
+            }
+        }
+        
+        function actualizarInversionTotal() {
+            // Calcular suma de inversiones de todas las recomendaciones visibles
+            let totalInversion = 0;
+            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+            
+            todasLasRecomendaciones.forEach(card => {
+                // Solo contar tarjetas visibles
+                if (card.style.display !== 'none') {
+                    const inversionElements = card.querySelectorAll('.inv-value');
+                    const inversionElement = inversionElements[0];
+                    
+                    if (inversionElement) {
+                        const valorTexto = inversionElement.textContent.replace(/[€,]/g, '').replace(/\s/g, '');
+                        totalInversion += parseFloat(valorTexto) || 0;
+                    }
+                }
+            });
+            
+            // Actualizar el elemento de inversión total
+            const summaryItems = document.querySelectorAll('.summary-item');
+            summaryItems.forEach(item => {
+                const label = item.querySelector('.summary-label');
+                const valueElement = item.querySelector('.summary-value-large');
+                
+                if (label && label.textContent.includes('Inversión total estimada') && valueElement) {
+                    valueElement.textContent = `€${Math.round(totalInversion).toLocaleString()}`;
+                }
+            });
+        }
+        
+        function actualizarAhorroTotal() {
+            // Calcular suma de ahorros anuales de todas las recomendaciones visibles
+            let totalAhorroMensual = 0;
+            let totalAhorroAnual = 0;
+            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+            
+            todasLasRecomendaciones.forEach(card => {
+                // Solo contar tarjetas visibles
+                if (card.style.display !== 'none') {
+                    const recStats = card.querySelector('.rec-stats');
+                    if (recStats) {
+                        const ahorroElements = recStats.querySelectorAll('.stat-value');
+                        if (ahorroElements.length >= 2) {
+                            // Ahorro mensual (primer .stat-value)
+                            const ahorroMensualTexto = ahorroElements[0].textContent.replace(/[€,]/g, '').replace(/\s/g, '');
+                            totalAhorroMensual += parseFloat(ahorroMensualTexto) || 0;
+                            
+                            // Ahorro anual (segundo .stat-value)
+                            const ahorroAnualTexto = ahorroElements[1].textContent.replace(/[€,]/g, '').replace(/\s/g, '');
+                            totalAhorroAnual += parseFloat(ahorroAnualTexto) || 0;
+                        }
+                    }
+                }
+            });
+            
+            // Actualizar los elementos de ahorro en el summary
+            const summaryItems = document.querySelectorAll('.summary-item');
+            summaryItems.forEach(item => {
+                const label = item.querySelector('.summary-label');
+                const valueElement = item.querySelector('.summary-value');
+                
+                if (label && valueElement) {
+                    // Actualizar ahorro mensual potencial
+                    if (label.textContent.includes('Ahorro mensual potencial') && !valueElement.classList.contains('highlight')) {
+                        valueElement.textContent = `€${totalAhorroMensual.toLocaleString()}`;
+                    }
+                    
+                    // Actualizar ahorro anual potencial
+                    if (label.textContent.includes('Ahorro anual potencial') && valueElement.classList.contains('highlight')) {
+                        valueElement.textContent = `€${totalAhorroAnual.toLocaleString()}`;
+                    }
+                }
+            });
+        }
+        
+        function actualizarTiempoRecuperacion() {
+            // Obtener inversión total del summary
+            let totalInversion = 0;
+            let totalAhorroAnual = 0;
+            
+            const todasLasRecomendaciones = document.querySelectorAll('.recommendation-card');
+            
+            todasLasRecomendaciones.forEach(card => {
+                // Solo contar tarjetas visibles
+                if (card.style.display !== 'none') {
+                    // Obtener inversión
+                    const inversionElements = card.querySelectorAll('.inv-value');
+                    const inversionElement = inversionElements[0];
+                    
+                    if (inversionElement) {
+                        const valorInversion = inversionElement.textContent.replace(/[€,]/g, '').replace(/\s/g, '');
+                        totalInversion += parseFloat(valorInversion) || 0;
+                    }
+                    
+                    // Obtener ahorro anual (segundo .stat-value)
+                    const recStats = card.querySelector('.rec-stats');
+                    if (recStats) {
+                        const ahorroElements = recStats.querySelectorAll('.stat-value');
+                        if (ahorroElements.length >= 2) {
+                            const ahorroAnualTexto = ahorroElements[1].textContent.replace(/[€,]/g, '').replace(/\s/g, '');
+                            totalAhorroAnual += parseFloat(ahorroAnualTexto) || 0;
+                        }
+                    }
+                }
+            });
+            
+            // Calcular tiempo de recuperación: inversión total / ahorro anual
+            let tiempoRecuperacion = 0;
+            if (totalAhorroAnual > 0) {
+                tiempoRecuperacion = totalInversion / totalAhorroAnual;
+            }
+            
+            // Actualizar el elemento de tiempo de recuperación
+            const summaryItems = document.querySelectorAll('.summary-item');
+            summaryItems.forEach(item => {
+                const label = item.querySelector('.summary-label');
+                const valueElement = item.querySelector('.summary-value');
+                
+                if (label && label.textContent.includes('Tiempo de recuperación') && valueElement) {
+                    // Formatear con 1 decimal
+                    valueElement.textContent = tiempoRecuperacion > 0 ? `${tiempoRecuperacion.toFixed(1)} años` : '0 años';
+                }
+            });
+        }
+        
+        function actualizarComparativa(tarifaName) {
+            const comparativaPotencial = document.getElementById('comparativaPotencial');
+            const comparativaProgressBar = document.getElementById('comparativaProgressBar');
+            
+            if (comparativaPotencial && comparativaProgressBar) {
+                // Guardar valor original si no existe
+                if (!comparativaPotencial.dataset.originalValue) {
+                    const valorTexto = comparativaPotencial.textContent.replace(/[€,]/g, '');
+                    comparativaPotencial.dataset.originalValue = parseFloat(valorTexto) || 0;
+                }
+                
+                if (!comparativaProgressBar.dataset.originalWidth) {
+                    const widthTexto = comparativaProgressBar.style.width.replace('%', '');
+                    comparativaProgressBar.dataset.originalWidth = parseFloat(widthTexto) || 0;
+                }
+                
+                let potencialOriginal = parseFloat(comparativaPotencial.dataset.originalValue);
+                let widthOriginal = parseFloat(comparativaProgressBar.dataset.originalWidth);
+                
+                // Aplicar factor según tarifa
+                let factorComparativa = 1;
+                if (tarifaName === 'Plan Optimizador Solar') factorComparativa = 0.5;  // 50% menos consumo
+                else if (tarifaName === 'Plan Eficiencia Integral') factorComparativa = 0.65;  // 35% menos consumo
+                
+                let nuevoPotencial = Math.round(potencialOriginal * factorComparativa * 100) / 100;
+                
+                // Actualizar valor
+                comparativaPotencial.textContent = `€${nuevoPotencial.toFixed(2)}`;
+                
+                // Actualizar barra: nuevaWidth debe ser el porcentaje que representa el nuevo valor
+                // Si el consumo actual es 100%, el nuevo será factorComparativa * 100%
+                let nuevaWidth = Math.round(factorComparativa * 100);
+                
+                // Animar barra de progreso
+                comparativaProgressBar.style.width = `${nuevaWidth}%`;
+            }
+        }
+        
+        function mostrarNotificacion(mensaje) {
+            // Crear y mostrar notificación temporal
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #10B981; color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 10000; font-weight: bold;';
+            notification.textContent = mensaje;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transition = 'opacity 0.3s';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function openAddUserForm() {
+            document.getElementById('addUserModal').style.display = 'block';
+        }
+
+        function closeAddUserForm() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+
+        function loadUsers() {
+            fetch('/api/users')
+                .then(res => res.json())
+                .then(users => {
+                    const list = document.getElementById('usersList');
+                    list.innerHTML = users.map(user => `
+                        <div class="user-option" onclick="selectUser('${user.id}')">
+                            <div class="user-option-name">${user.nombre}</div>
+                            <div class="user-option-factura">Factura: ${user.factura}</div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function selectUser(userId) {
+            fetch('/api/select-user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_id: userId})
+            })
+            .then(() => {
+                window.location.reload();
+            });
+        }
+
+        function handleAddUser(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio'];
+            const consumo_mensual = meses.map(mes => ({
+                mes: mes.charAt(0).toUpperCase() + mes.slice(1),
+                kwh: parseInt(formData.get(`consumo_${mes}`)),
+                euros: parseInt(formData.get(`consumo_${mes}`)) * 0.18  // Precio aproximado €/kWh
+            }));
+            
+            const userData = {
+                nombre: formData.get('nombre'),
+                factura: formData.get('factura'),
+                cup: formData.get('cup'),
+                direccion: formData.get('direccion') || '',
+                tipo_vivienda: formData.get('tipo_vivienda'),
+                metros: formData.get('metros'),
+                habitantes: formData.get('habitantes'),
+                consumo_mensual: consumo_mensual,
+                tarifa_seleccionada: formData.get('tarifa_seleccionada') || 'No especificada',
+                comentarios: 'Usuario personalizado'
+            };
+            
+            fetch('/api/add-custom-user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(userData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error al añadir usuario');
+                }
+            });
+        }
+
+        // Modal de generación de contrato
+        function openGenerateContract() {
+            document.getElementById('generateContractModal').style.display = 'block';
+        }
+        
+        function closeGenerateContract() {
+            document.getElementById('generateContractModal').style.display = 'none';
+        }
+        
+        function handleGenerateContract(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const contractData = {
+                dni: formData.get('dni'),
+                cuenta: formData.get('cuenta'),
+                plan_seleccionado: formData.get('plan_seleccionado')
+            };
+            
+            // Enviar al backend para guardar contrato completo
+            fetch('/api/generate-contract', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    user_id: '{{ data.user_id }}',
+                    contract_data: contractData
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Contrato generado con éxito. El usuario ha sido actualizado en el sistema.');
+                    closeGenerateContract();
+                    window.location.reload();
+                } else {
+                    alert('Error al generar contrato: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al generar el contrato');
+            });
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const userModal = document.getElementById('userSelectorModal');
+            const addModal = document.getElementById('addUserModal');
+            const contractModal = document.getElementById('generateContractModal');
+            
+            if (event.target === userModal) {
+                closeUserSelector();
+            }
+            if (event.target === addModal) {
+                closeAddUserForm();
+            }
+            if (event.target === contractModal) {
+                closeGenerateContract();
+            }
+        }
+        
+        // Inicializar cálculos al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            actualizarInversionTotal();
+            actualizarAhorroTotal();
+            actualizarTiempoRecuperacion();
+        });
+    </script>
+    
+    <!-- Modal de Generación de Contrato -->
+    <div id="generateContractModal" class="modal">
+        <div class="modal-content contract-modal">
+            <div class="modal-header">
+                <h2>✍️ Generar Contrato</h2>
+                <span class="close" onclick="closeGenerateContract()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="contract-summary">
+                    <h3>Información del Cliente</h3>
+                    <div class="summary-box">
+                        <div class="summary-item">
+                            <span>Nombre:</span>
+                            <span>{{ data.nombre }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Dirección:</span>
+                            <span>{{ data.direccion }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Tipo de vivienda:</span>
+                            <span>{{ data.tipo_vivienda }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Ahorro potencial anual:</span>
+                            <span class="highlight">€{{ "{:,}".format(data.proyeccion.ahorro_potencial_anual) }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <form onsubmit="handleGenerateContract(event)">
+                    <h3>Datos del Contrato</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dni_contract_gen">DNI/NIE *</label>
+                            <input type="text" id="dni_contract_gen" name="dni" required placeholder="Ej: 12345678A" maxlength="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="plan_contract_gen">Plan Seleccionado *</label>
+                            <select id="plan_contract_gen" name="plan_seleccionado" required>
+                                <option value="">Selecciona un plan...</option>
+                                <option value="Plan Optimizador Solar">Plan Optimizador Solar</option>
+                                <option value="Plan Eficiencia Integral">Plan Eficiencia Integral</option>
+                                <option value="Plan Eficiencia Esencial">Plan Eficiencia Esencial</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="cuenta_contract_gen">Cuenta corriente (IBAN) *</label>
+                            <input type="text" id="cuenta_contract_gen" name="cuenta" required placeholder="ES12 3456 7890 1234 5678 9012" maxlength="34">
+                        </div>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input type="checkbox" id="terms_contract" required>
+                        <label for="terms_contract">Confirmo que todos los datos son correctos</label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel" onclick="closeGenerateContract()">Cancelar</button>
+                        <button type="submit" class="btn btn-large btn-contract">
+                            ✅ Generar Contrato
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

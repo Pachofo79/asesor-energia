@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Tu Consumo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>⚡ Asesor Energético</h1>
+            </div>
+            <nav class="nav">
+                <a href="/">Volver al Inicio</a>
+                <a href="/login" class="btn-primary">Acceder a Mi Panel</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section Success -->
+    <section class="hero" style="padding: 60px 0;">
+        <div class="container">
+            <div class="success-message">
+                <div class="success-icon-large">✅</div>
+                <h1 class="hero-title">¡Solicitud Enviada con Éxito!</h1>
+                <p class="hero-subtitle">Nuestro equipo se pondrá en contacto contigo lo antes posible</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detalle de Consumo -->
+    <section class="services">
+        <div class="container">
+            <h2 class="section-title">📊 Análisis Detallado de Tu Consumo</h2>
+            
+            <!-- Info del Usuario -->
+            <div class="info-grid-modern">
+                <div class="info-modern-card">
+                    <div class="info-icon">👤</div>
+                    <div class="info-content">
+                        <span class="info-label">Nombre</span>
+                        <span class="info-value">{{ data.nombre }}</span>
+                    </div>
+                </div>
+                <div class="info-modern-card">
+                    <div class="info-icon">🏠</div>
+                    <div class="info-content">
+                        <span class="info-label">Tipo de Vivienda</span>
+                        <span class="info-value">{{ data.tipo_vivienda }}</span>
+                    </div>
+                </div>
+                <div class="info-modern-card">
+                    <div class="info-icon">📏</div>
+                    <div class="info-content">
+                        <span class="info-label">Superficie</span>
+                        <span class="info-value">{{ data.metros_cuadrados }} m²</span>
+                    </div>
+                </div>
+                <div class="info-modern-card">
+                    <div class="info-icon">👨‍👩‍👧‍👦</div>
+                    <div class="info-content">
+                        <span class="info-label">Habitantes</span>
+                        <span class="info-value">{{ data.habitantes }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consumo Estimado -->
+            <div class="consumo-detalle">
+                <h3>💡 Consumo Energético Estimado</h3>
+                
+                <div class="consumo-stats-grid">
+                    <div class="consumo-stat-card">
+                        <div class="stat-icon-large">⚡</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Consumo Promedio Mensual</div>
+                            <div class="stat-value-large">{{ "%.0f"|format(data.consumo_actual.promedio_mensual_kwh) }} kWh</div>
+                            <div class="stat-description">Equivale al consumo de una vivienda {{ data.tipo_vivienda.lower() }} de {{ data.metros_cuadrados }}m²</div>
+                        </div>
+                    </div>
+                    
+                    <div class="consumo-stat-card">
+                        <div class="stat-icon-large">💰</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Gasto Mensual Estimado</div>
+                            <div class="stat-value-large">€{{ "%.2f"|format(data.consumo_actual.promedio_mensual_euros) }}</div>
+                            <div class="stat-description">Basado en el consumo promedio de {{ data.habitantes }} habitantes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="consumo-stat-card highlight">
+                        <div class="stat-icon-large">💸</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Ahorro Potencial Anual</div>
+                            <div class="stat-value-large">€{{ "{:,}".format(data.proyeccion.ahorro_potencial_anual) }}</div>
+                            <div class="stat-description">Con nuestras recomendaciones</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desglose del Consumo -->
+            <div class="desglose-consumo">
+                <h3>🔍 ¿Qué Genera Este Consumo?</h3>
+                
+                {% set consumo_total = data.consumo_actual.promedio_mensual_kwh %}
+                
+                <div class="desglose-cards">
+                    <div class="desglose-card">
+                        <div class="desglose-icon">❄️</div>
+                        <div class="desglose-content">
+                            <h4>Climatización</h4>
+                            <div class="desglose-bar">
+                                <div class="desglose-fill" style="width: 50%; background: #3B82F6;"></div>
+                            </div>
+                            <div class="desglose-kwh">{{ "%.0f"|format(consumo_total * 0.5) }} kWh/mes</div>
+                            <p>Calefacción, aire acondicionado y calentamiento de agua</p>
+                        </div>
+                    </div>
+                    
+                    <div class="desglose-card">
+                        <div class="desglose-icon">🔌</div>
+                        <div class="desglose-content">
+                            <h4>Electrodomésticos</h4>
+                            <div class="desglose-bar">
+                                <div class="desglose-fill" style="width: 35%; background: #10B981;"></div>
+                            </div>
+                            <div class="desglose-kwh">{{ "%.0f"|format(consumo_total * 0.35) }} kWh/mes</div>
+                            <p>Frigorífico, lavadora, lavavajillas y otros aparatos</p>
+                        </div>
+                    </div>
+                    
+                    <div class="desglose-card">
+                        <div class="desglose-icon">💡</div>
+                        <div class="desglose-content">
+                            <h4>Iluminación</h4>
+                            <div class="desglose-bar">
+                                <div class="desglose-fill" style="width: 10%; background: #F59E0B;"></div>
+                            </div>
+                            <div class="desglose-kwh">{{ "%.0f"|format(consumo_total * 0.10) }} kWh/mes</div>
+                            <p>Iluminación de todas las estancias</p>
+                        </div>
+                    </div>
+                    
+                    <div class="desglose-card">
+                        <div class="desglose-icon">⚡</div>
+                        <div class="desglose-content">
+                            <h4>Otros Consumos</h4>
+                            <div class="desglose-bar">
+                                <div class="desglose-fill" style="width: 5%; background: #8B5CF6;"></div>
+                            </div>
+                            <div class="desglose-kwh">{{ "%.0f"|format(consumo_total * 0.05) }} kWh/mes</div>
+                            <p>Ordenadores, televisión y pequeños electrodomésticos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparación -->
+            <div class="comparison-modern">
+                <h3>📊 Tu Potencial de Ahorro</h3>
+                
+                <div class="comparison-visual">
+                    <div class="comparison-bar-item">
+                        <div class="comparison-label">Tu consumo actual</div>
+                        <div class="comparison-bar">
+                            <div class="comparison-fill current" style="width: 100%"></div>
+                        </div>
+                        <div class="comparison-value">€{{ "%.2f"|format(data.comparativa.tu_consumo) }}/mes</div>
+                    </div>
+                    
+                    <div class="comparison-bar-item">
+                        <div class="comparison-label">Con optimización energética</div>
+                        <div class="comparison-bar">
+                            <div class="comparison-fill optimized" style="width: {{ ((data.comparativa.tu_potencial / data.comparativa.tu_consumo) * 100) }}%"></div>
+                        </div>
+                        <div class="comparison-value">€{{ "%.2f"|format(data.comparativa.tu_potencial) }}/mes</div>
+                        <div class="comparison-savings">Ahorro: €{{ "%.2f"|format(data.comparativa.tu_consumo - data.comparativa.tu_potencial) }}/mes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recomendaciones Top -->
+            <!-- Banner de ofertas especiales -->
+            {% if data.es_cliente_existente %}
+            <div class="special-offers-banner">
+                <div class="banner-header">
+                    <h2>🎁 Ofertas Exclusivas para Clientes</h2>
+                    <p>Como cliente, disfrutas de descuentos especiales en todas nuestras recomendaciones</p>
+                </div>
+                <div class="offers-badges">
+                    <div class="offer-badge">40% OFF Paneles</div>
+                    <div class="offer-badge">30% OFF Aislamiento</div>
+                    <div class="offer-badge">25% OFF Electrodomésticos</div>
+                    <div class="offer-badge highlight">50% OFF Pack Premium</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="top-recommendations">
+                <h3>💡 Top {{ data.recomendaciones|length }} Recomendaciones para Ti</h3>
+                
+                <div class="recomendations-top-grid">
+                    {% for rec in data.recomendaciones %}
+                    <div class="rec-top-card {% if data.es_cliente_existente and rec.get('descuento') %}especial-cliente{% endif %}">
+                        <div class="rec-top-number">{{ loop.index }}</div>
+                        {% if data.es_cliente_existente and rec.get('descuento') %}
+                        <div class="descuento-badge">{{ rec.descuento }} DESCUENTO</div>
+                        {% endif %}
+                        <div class="rec-top-icon">☀️</div>
+                        <h4>{{ rec.titulo }}</h4>
+                        <div class="rec-top-info">
+                            <div class="rec-info-row">
+                                <span>💸 Ahorro anual:</span>
+                                <span class="rec-highlight">€{{ "%.0f"|format(rec.ahorro_anual) }}</span>
+                            </div>
+                            <div class="rec-info-row">
+                                <span>💰 Inversión:</span>
+                                <span>€{{ "{:,}".format(rec.inversion_estimada) }}</span>
+                                {% if data.es_cliente_existente and rec.get('inversion_original') %}
+                                <span style="color: #9CA3AF; font-size: 14px; text-decoration: line-through;">€{{ "{:,}".format(rec.inversion_original) }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="rec-info-row">
+                                <span>📉 Reducción:</span>
+                                <span>{{ rec.impacto_reduccion }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- CTA Final -->
+            <div class="cta-detalle">
+                <h2>🚀 Accede a Tu Panel Completo de Asesor</h2>
+                <p>Descubre todas las recomendaciones personalizadas y calcula tu ahorro real</p>
+                <a href="/login" class="btn btn-large">Ver Mi Panel de Asesor</a>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-icon-large {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .info-grid-modern {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .info-modern-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .info-icon {
+            font-size: 35px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #8EC5FC, #5BB5FC);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .info-label {
+            font-size: 13px;
+            color: #9CA3AF;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1F2937;
+        }
+        
+        .consumo-detalle {
+            background: #F3F4F6;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .consumo-detalle h3 {
+            font-size: 28px;
+            color: #1F2937;
+            margin-bottom: 30px;
+        }
+        
+        .consumo-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .consumo-stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .consumo-stat-card.highlight {
+            background: linear-gradient(135deg, #E0F2FE, #BAE6FD);
+            border: 2px solid #5BB5FC;
+        }
+        
+        .stat-icon-large {
+            font-size: 45px;
+            min-width: 60px;
+        }
+        
+        .stat-value-large {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3B82F6;
+            margin: 10px 0;
+        }
+        
+        .stat-description {
+            font-size: 14px;
+            color: #6B7280;
+        }
+        
+        .desglose-consumo {
+            margin-bottom: 40px;
+        }
+        
+        .desglose-consumo h3 {
+            font-size: 28px;
+            color: #1F2937;
+            margin-bottom: 30px;
+        }
+        
+        .desglose-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .desglose-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .desglose-icon {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .desglose-content h4 {
+            font-size: 18px;
+            color: #1F2937;
+            margin-bottom: 10px;
+        }
+        
+        .desglose-bar {
+            height: 20px;
+            background: #E5E7EB;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .desglose-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .desglose-kwh {
+            font-size: 20px;
+            font-weight: bold;
+            color: #3B82F6;
+            margin-bottom: 10px;
+        }
+        
+        .desglose-content p {
+            font-size: 13px;
+            color: #6B7280;
+        }
+        
+        .comparison-modern {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .comparison-modern h3 {
+            font-size: 28px;
+            color: #1F2937;
+            margin-bottom: 30px;
+        }
+        
+        .comparison-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .comparison-bar-item {
+            display: grid;
+            grid-template-columns: 200px 1fr 150px;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .comparison-label {
+            font-weight: 600;
+            color: #4B5563;
+        }
+        
+        .comparison-bar {
+            height: 35px;
+            background: #E5E7EB;
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .comparison-fill {
+            height: 100%;
+            border-radius: 18px;
+            transition: width 0.8s;
+        }
+        
+        .comparison-fill.current {
+            background: linear-gradient(90deg, #8EC5FC, #5BB5FC);
+        }
+        
+        .comparison-fill.optimized {
+            background: linear-gradient(90deg, #10B981, #059669);
+        }
+        
+        .comparison-value {
+            font-weight: bold;
+            color: #3B82F6;
+            font-size: 16px;
+        }
+        
+        .comparison-savings {
+            grid-column: 2;
+            color: #10B981;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .top-recommendations {
+            margin-bottom: 40px;
+        }
+        
+        .top-recommendations h3 {
+            font-size: 28px;
+            color: #1F2937;
+            margin-bottom: 30px;
+        }
+        
+        .recomendations-top-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .special-offers-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 2px solid #10B981;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .banner-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .banner-header h2 {
+            font-size: 32px;
+            color: #059669;
+            margin-bottom: 10px;
+        }
+        
+        .banner-header p {
+            font-size: 18px;
+            color: #6B7280;
+        }
+        
+        .offers-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .offer-badge {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #10B981;
+            border: 2px solid #10B981;
+        }
+        
+        .offer-badge.highlight {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            border: none;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .rec-top-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .rec-top-card.especial-cliente {
+            border: 2px solid #10B981;
+            background: linear-gradient(135deg, #F0FDF4, white);
+        }
+        
+        .descuento-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        }
+        
+        .rec-top-number {
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: linear-gradient(135deg, #5BB5FC, #3B82F6);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(59,130,246,0.3);
+        }
+        
+        .rec-top-icon {
+            font-size: 50px;
+            text-align: center;
+            margin: 20px 0 15px;
+        }
+        
+        .rec-top-card h4 {
+            font-size: 18px;
+            color: #1F2937;
+            margin-bottom: 20px;
+        }
+        
+        .rec-top-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .rec-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        
+        .rec-info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .rec-highlight {
+            color: #10B981;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .cta-detalle {
+            background: linear-gradient(135deg, #8EC5FC, #3B82F6);
+            padding: 60px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+        }
+        
+        .cta-detalle h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+        
+        .cta-detalle p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+        
+        .cta-detalle .btn {
+            background: white;
+            color: #3B82F6;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison-bar-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .comparison-savings {
+                grid-column: 1;
+            }
+            
+            .recomendations-top-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>
+

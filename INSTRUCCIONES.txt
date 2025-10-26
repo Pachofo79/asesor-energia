@@ -1,0 +1,109 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║        🏠 ASESOR ENERGÉTICO                                 ║
+║                                                              ║
+║              Aplicación Web Inteligente                      ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+📋 REQUISITOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Python 3.7 o superior instalado
+  • Navegador web moderno (Chrome, Firefox, Edge, Safari)
+
+🚀 INICIAR LA APLICACIÓN (WINDOWS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣ Primera vez - Instalar dependencias:
+   ┌──────────────────────────────────────────────────┐
+   │ Haz doble clic en: instalar_dependencias.bat     │
+   └──────────────────────────────────────────────────┘
+
+2️⃣ Ejecutar la aplicación:
+   ┌──────────────────────────────────────────────────┐
+   │ Haz doble clic en: inicio.bat                    │
+   └──────────────────────────────────────────────────┘
+
+3️⃣ Abrir en el navegador:
+   ┌──────────────────────────────────────────────────┐
+   │ URL: http://localhost:7005                      │
+   └──────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🗂️ NAVEGACIÓN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📍 Página de Inicio (Landing)
+   http://localhost:7005
+   
+   • Conoce los servicios del asesor energético
+   • Información sobre beneficios y ventajas
+   • Botón para acceder al panel de asesor
+
+📊 Panel de Asesor Energético
+   http://localhost:7005/asesor
+   
+   • Dashboard con métricas de consumo
+   • Gráfico de evolución mensual
+   • Recomendaciones personalizadas (5)
+   • Comparativa con otros hogares
+   • Datos actualizados en tiempo real
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 CARACTERÍSTICAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ Diseño moderno y profesional
+✨ Colores corporativos (azul claro, gris claro, blanco)
+✨ Datos de test totalmente funcionales
+✨ Interfaz responsive (móvil y escritorio)
+✨ Gráficos interactivos con Chart.js
+✨ 5 recomendaciones de ahorro personalizadas
+✨ Análisis comparativo con vecinos
+✨ Proyecciones de ahorro reales
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚙️ ESTRUCTURA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+endesa_v2/
+├── app.py                        ← Aplicación Flask
+├── inicio.bat                    ← Iniciar (Windows)
+├── instalar_dependencias.bat     ← Instalar (Windows)
+├── inicio.sh                     ← Iniciar (Linux/Mac)
+├── templates/
+│   ├── landing.html              ← Landing page
+│   └── asesor.html               ← Panel asesor
+└── static/css/
+    ├── landing.css               ← Estilos landing
+    └── asesor.css                ← Estilos panel
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 COMANDOS ALTERNATIVOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Desde la terminal (Windows):
+> python app.py
+
+Desde la terminal (Linux/Mac):
+$ python3 app.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ AYUDA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Si el puerto 7005 está ocupado, cambia el puerto en app.py
+• Para detener la aplicación: Ctrl+C en la terminal
+• Los datos son generados dinámicamente (cada vez diferentes)
+• Compatible con Windows, Linux y Mac
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+© 2025 Asesor Energético Inteligente
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
